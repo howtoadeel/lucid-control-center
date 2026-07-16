@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lucid Control Center</title>
+<style>
+  :root{ --paper:#EFE7DA; --card:#FBF7EF; --edge:#E4D8C3; --ink:#33271D; --ink2:#6B5B49;
+    --faint:#9C8B76; --bronze:#A9793F; --bronzeDeep:#875B2C; --sage:#6E7D57; --sageSoft:#E6EAD9;
+    --amber:#BE863A; --brick:#AC3D2A; --brickSoft:#F1D9D2; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .serif{ font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; }
+  .mono{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  button{ font:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+  input{ font:inherit; }
+  .soft{ box-shadow:0 1px 2px rgba(51,39,29,.05),0 10px 30px rgba(51,39,29,.05); }
+  .card{ background:var(--card); border:1px solid var(--edge); border-radius:18px; }
+  .pill{ border:1px solid var(--edge); border-radius:999px; }
+  a{ color:var(--bronzeDeep); }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ---- tiny inline icon set ---- */
+const P = { lock:"M6 10V7a4 4 0 1 1 8 0v3M5 10h10v9H5z", unlock:"M6 10V7a4 4 0 0 1 7.5-2M5 10h10v9H5z",
+  bell:"M6 8a4 4 0 0 1 8 0c0 5 2 6 2 6H4s2-1 2-6M8 18a2 2 0 0 0 4 0", wind:"M3 8h9a2 2 0 1 0-2-2M3 12h13a2 2 0 1 1-2 2M3 16h7a2 2 0 1 1-2 2",
+  plus:"M10 4v12M4 10h12", minus:"M4 10h12", trash:"M4 6h12M8 6V4h4v2M6 6l1 12h6l1-12", ext:"M8 4h8v8M16 4l-8 8M14 12v4H4V6h4",
+  wifioff:"M2 2l16 16M6 12a6 6 0 0 1 8 0M9.5 15.5a2 2 0 0 1 1 0", check:"M4 10l4 4 8-9", chev:"M5 8l5 5 5-5",
+  snow:"M10 3v14M4 6l12 8M16 6L4 14", flame:"M10 3c3 4 4 6 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 2 2 2 0Z", power:"M10 3v7M6 6a6 6 0 1 0 8 0",
+  dice:"M4 4h12v12H4zM8 8h.01M12 12h.01", shield:"M10 3l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V5z", key:"M12 4a4 4 0 1 0-3 6.9L4 16v2h2v-2h2v-2h2l1-1A4 4 0 0 0 12 4z" };
+function I({d, size=18, color="currentColor", w=1.7}) {
+  return <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round"><path d={P[d]}/></svg>;
+}
+
+/* ---- api ---- */
+const tokenKey="lucid_token", roleKey="lucid_role";
+const getToken=()=>localStorage.getItem(tokenKey)||"";
+const getRole=()=>localStorage.getItem(roleKey)||"lead";
+async function api(path, opts={}) {
+  const r = await fetch(path, { ...opts, headers:{ "Content-Type":"application/json",
+    Authorization:`Bearer ${getToken()}`, "x-role":getRole(), "x-user":getRole()==="lead"?"Jauzer":"Sana", ...(opts.headers||{}) }});
+  if (r.status===401){ localStorage.removeItem(tokenKey); location.reload(); return; }
+  return r.json();
+}
+const pct=x=>Math.round(x*100), LOW=0.2;
+const until=ts=>{ if(!ts) return "ongoing"; const m=Math.round((ts-Date.now())/60000); if(m<=0)return"expired"; if(m<60)return m+"m left"; const h=Math.round(m/60); return h<24?h+"h left":Math.round(h/24)+"d left"; };
+const ago=ts=>{ const m=Math.round((Date.now()-ts)/60000); if(m<1)return"just now"; if(m<60)return m+"m ago"; const h=Math.round(m/60); return h<24?h+"h ago":Math.round(h/24)+"d ago"; };
+const alarmLabel=a=>a==="smoke"?"Smoke detected":a==="co"?"Carbon monoxide":"Clear";
+function openXSense(){ const t=setTimeout(()=>{location.href="https://www.x-sense.com/";},700);
+  window.addEventListener("blur",()=>clearTimeout(t),{once:true}); try{location.href="xsense://";}catch(e){clearTimeout(t);window.open("https://www.x-sense.com/","_blank");} }
+
+/* ---- gate ---- */
+function Gate({onSet}){ const [v,setV]=useState("");
+  return <div style={{maxWidth:380,margin:"18vh auto",padding:24}} className="card soft">
+    <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:14}}>
+      <div style={{background:"var(--bronze)",width:28,height:28,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center"}}><I d="shield" color="#fff" size={16}/></div>
+      <b style={{letterSpacing:".14em"}}>LUCID</b></div>
+    <div style={{fontSize:13,color:"var(--ink2)",marginBottom:10}}>Enter your access token to open the control center.</div>
+    <input value={v} onChange={e=>setV(e.target.value)} placeholder="Access token"
+      style={{width:"100%",padding:"10px 12px",borderRadius:10,border:"1px solid var(--edge)",background:"#fff",outline:"none"}}/>
+    <button onClick={()=>{ if(v){localStorage.setItem(tokenKey,v.trim()); onSet();} }}
+      style={{marginTop:10,width:"100%",padding:"10px",borderRadius:10,background:"var(--bronze)",color:"#fff",fontWeight:600}}>Open dashboard</button>
+  </div>;
+}
+
+/* ---- app ---- */
+function App(){
+  const [ready,setReady]=useState(Boolean(getToken()));
+  const [houses,setHouses]=useState([]); const [hid,setHid]=useState(null);
+  const [state,setState]=useState(null); const [events,setEvents]=useState([]);
+  const [role,setRole]=useState(getRole()); const [pickHouse,setPickHouse]=useState(false);
+  const [toast,setToast]=useState(null);
+  const esRef=useRef(null);
+
+  const flash=(m)=>{ setToast(m); setTimeout(()=>setToast(null),2200); };
+  const loadState=useCallback(async(id)=>{ if(!id) return; const s=await api(`/api/houses/${id}/state`); setState(s);
+    const ev=await api(`/api/houses/${id}/events`); setEvents(ev||[]); },[]);
+
+  useEffect(()=>{ if(!ready) return; (async()=>{ const hs=await api("/api/houses"); if(!hs)return; setHouses(hs); setHid(hs[0]?.id); })(); },[ready]);
+  useEffect(()=>{ if(hid) loadState(hid); },[hid,loadState]);
+  useEffect(()=>{ if(!ready) return;
+    const es=new EventSource(`/api/stream?token=${encodeURIComponent(getToken())}`); esRef.current=es;
+    es.onmessage=(e)=>{ const d=JSON.parse(e.data); if(d.type==="refresh"||d.type==="alert"||d.type==="event"){ loadState(hid); if(d.type==="alert") flash("New safety alert"); } };
+    return ()=>es.close();
+  },[ready,hid,loadState]);
+
+  const setRoleP=(r)=>{ setRole(r); localStorage.setItem(roleKey,r); };
+  if(!ready) return <Gate onSet={()=>setReady(true)}/>;
+  if(!state) return <div style={{padding:40,color:"var(--faint)"}}>Loading…</div>;
+
+  const alarms=(state.safety||[]).filter(s=>s.alarm!=="clear");
+  const critical=alarms.length>0;
+  const flags=(()=>{ let n=alarms.length; state.doors.forEach(d=>{if(!d.online||d.battery<=LOW)n++;}); if(!state.thermo.online)n++; state.safety.forEach(s=>{if(!s.online||s.battery<=LOW)n++;}); return n; })();
+  const statusLine=critical?`${alarmLabel(alarms[0].alarm)} at ${alarms[0].name}`
+    :flags===0?"All quiet. Doors locked, batteries healthy, detectors clear.":`${flags} thing${flags>1?"s":""} could use a look.`;
+
+  const act=async(fn,msg)=>{ await fn(); if(msg)flash(msg); loadState(hid); };
+
+  return <div>
+    {/* top bar */}
+    <div style={{borderBottom:"1px solid var(--edge)",padding:"14px 20px",display:"flex",alignItems:"center",gap:12}}>
+      <div style={{background:"var(--bronze)",width:28,height:28,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center"}}><I d="shield" color="#fff" size={16}/></div>
+      <b style={{letterSpacing:".14em",fontSize:13}}>LUCID</b>
+      <div style={{position:"relative",marginLeft:6}}>
+        <button className="pill" onClick={()=>setPickHouse(v=>!v)} style={{background:"var(--card)",padding:"6px 10px 6px 12px",fontSize:13,display:"flex",gap:6,alignItems:"center"}}>{state.name} <I d="chev" size={14} color="var(--faint)"/></button>
+        {pickHouse && <div className="card soft" style={{position:"absolute",zIndex:30,marginTop:6,width:210,padding:4}}>
+          {houses.map(h=><button key={h.id} onClick={()=>{setHid(h.id);setPickHouse(false);}} style={{display:"block",width:"100%",textAlign:"left",padding:"8px 12px",borderRadius:10,background:h.id===hid?"var(--paper)":"transparent"}}>
+            <div style={{fontSize:13}}>{h.name}</div><div style={{fontSize:11,color:"var(--faint)"}}>{h.where}</div></button>)}
+        </div>}
+      </div>
+      <div style={{marginLeft:"auto",display:"flex",gap:8,alignItems:"center"}}>
+        <span style={{fontSize:11,color:"var(--faint)"}}>{state.mode==="live"?"LIVE":"DEMO"}</span>
+        <div className="pill" style={{background:"var(--card)",padding:2,display:"flex",fontSize:12}}>
+          {["lead","ae"].map(r=><button key={r} onClick={()=>setRoleP(r)} style={{borderRadius:999,padding:"4px 12px",background:role===r?"var(--bronze)":"transparent",color:role===r?"#fff":"var(--ink2)"}}>{r==="lead"?"Jauzer · Lead":"Sana · AE"}</button>)}
+        </div>
+      </div>
+    </div>
+
+    {/* critical banner */}
+    {critical && <div style={{background:"var(--brick)",color:"#fff",padding:"12px 20px",display:"flex",alignItems:"center",gap:12}}>
+      <I d="bell" size={18} color="#fff"/>
+      <div style={{fontSize:13,lineHeight:1.2}}><b>{alarmLabel(alarms[0].alarm)}</b> · {state.name} · {alarms[0].name}<span style={{opacity:.8}}> · UL units sounding on site</span></div>
+      <div style={{marginLeft:"auto",display:"flex",gap:8}}>
+        {alarms[0].source==="xsense" && <button onClick={openXSense} style={{background:"#fff",color:"var(--brick)",fontWeight:600,fontSize:12,borderRadius:999,padding:"6px 14px",display:"flex",gap:4,alignItems:"center"}}>Open X-Sense <I d="ext" size={12} color="var(--brick)"/></button>}
+        {!alarms[0].ack ? <button onClick={()=>act(()=>api(`/api/safety/${alarms[0].id}/ack`,{method:"POST"}))} style={{background:"rgba(255,255,255,.18)",color:"#fff",border:"1px solid rgba(255,255,255,.55)",fontWeight:600,fontSize:12,borderRadius:999,padding:"6px 14px"}}>Mark seen</button>
+          : <span style={{fontSize:12,opacity:.9}}>Dispatching</span>}
+      </div>
+    </div>}
+
+    <div style={{maxWidth:720,margin:"0 auto",padding:"32px 20px"}}>
+      <div style={{display:"flex",alignItems:"flex-start",gap:12,marginBottom:26}}>
+        <div><h1 className="serif" style={{fontSize:30,margin:0,lineHeight:1.1}}>{state.name}</h1>
+          <div style={{color:"var(--ink2)",fontSize:14,marginTop:2}}>{state.where}</div></div>
+        <div style={{marginLeft:"auto",display:"flex",gap:8,alignItems:"center",marginTop:6}}>
+          <span style={{width:8,height:8,borderRadius:99,background:critical?"var(--brick)":flags===0?"var(--sage)":"var(--amber)"}}></span>
+          <span style={{fontSize:13,color:critical?"var(--brick)":"var(--ink2)",maxWidth:190,textAlign:"right"}}>{statusLine}</span></div>
+      </div>
+
+      <Label>Doors</Label>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:12,marginBottom:32}}>
+        {state.doors.map(d=><DoorCard key={d.id} d={d} role={role} act={act} flash={flash}/>)}
+      </div>
+
+      <Label>Climate</Label>
+      <ThermoCard t={state.thermo} act={act}/>
+
+      <Label>Safety · smoke &amp; CO</Label>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:12,marginBottom:8}}>
+        {state.safety.map(s=><SafetyCard key={s.id} s={s} act={act}/>)}
+      </div>
+      <p style={{color:"var(--faint)",fontSize:11,marginBottom:32,lineHeight:1.5}}>Via X-Sense cards mirror a forwarded push and hand you back to X-Sense to act. The Tuya sensor triggers and can be acknowledged here. Detection and compliance stay on your UL-listed X-Sense units.</p>
+
+      <Label>Recent activity</Label>
+      <div className="card soft" style={{overflow:"hidden"}}>
+        {events.length===0 && <div style={{padding:"18px 20px",color:"var(--faint)",fontSize:13}}>Nothing yet today.</div>}
+        {events.map((e,i)=><div key={e.id} style={{display:"flex",gap:12,alignItems:"center",padding:"12px 20px",borderTop:i?"1px solid var(--edge)":"none"}}>
+          <span style={{width:24,height:24,borderRadius:99,background:e.role==="lead"?"var(--bronze)":e.role==="system"?"var(--brick)":"var(--sage)",color:"#fff",fontSize:10,fontWeight:600,display:"flex",alignItems:"center",justifyContent:"center"}}>{(e.who||"?")[0]}</span>
+          <span style={{fontSize:13}}>{e.what}</span>
+          <span style={{marginLeft:"auto",fontSize:12,color:"var(--faint)"}}>{ago(e.at)}</span></div>)}
+      </div>
+
+      <div style={{marginTop:20,fontSize:12,color:"var(--faint)"}}>
+        <button onClick={()=>{localStorage.removeItem(tokenKey);location.reload();}}>Sign out</button>
+      </div>
+    </div>
+
+    {toast && <div style={{position:"fixed",bottom:24,left:"50%",transform:"translateX(-50%)",background:"var(--ink)",color:"var(--paper)",borderRadius:999,padding:"10px 18px",fontSize:13,display:"flex",gap:8,alignItems:"center"}} className="soft"><I d="check" size={15} color="var(--sage)"/>{toast}</div>}
+  </div>;
+}
+
+const Label=({children})=><div style={{color:"var(--faint)",fontSize:11,letterSpacing:".16em",textTransform:"uppercase",marginBottom:12}}>{children}</div>;
+
+function DoorCard({d,role,act,flash}){
+  const [open,setOpen]=useState(false); const [codes,setCodes]=useState(null);
+  const off=!d.online, locked=d.locked, low=d.battery<=LOW;
+  const col=off?"var(--brick)":locked?"var(--sage)":"var(--bronze)";
+  const bg=off?"var(--brickSoft)":locked?"var(--sageSoft)":"#F2E5CB";
+  const toggle=()=>{ if(role!=="lead"){flash("Unlocking is a Lead action");return;} act(()=>api(`/api/doors/${d.id}/${locked?"unlock":"lock"}`,{method:"POST"})); };
+  const loadCodes=async()=>{ setOpen(o=>!o); if(codes===null) setCodes(await api(`/api/doors/${d.id}/codes`)||[]); };
+  const refreshCodes=async()=>setCodes(await api(`/api/doors/${d.id}/codes`)||[]);
+  return <div className="card soft" style={{padding:16}}>
+    <div style={{display:"flex",gap:12,alignItems:"center"}}>
+      <div style={{background:bg,width:44,height:44,borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><I d={locked?"lock":"unlock"} color={col} size={19}/></div>
+      <div style={{minWidth:0}}>
+        <div style={{fontSize:15,fontWeight:500}}>{d.name}</div>
+        <div style={{display:"flex",gap:6,alignItems:"center",marginTop:2}}>
+          {off?<span style={{color:"var(--brick)",fontSize:12,display:"flex",gap:4,alignItems:"center"}}><I d="wifioff" size={12} color="var(--brick)"/>Offline</span>
+            :<><span style={{background:"var(--edge)",width:36,height:6,borderRadius:99,overflow:"hidden"}}><span style={{background:low?"var(--amber)":"var(--sage)",width:pct(d.battery)+"%",height:"100%",display:"block"}}></span></span>
+              <span className="mono" style={{fontSize:11,color:low?"var(--amber)":"var(--faint)"}}>{pct(d.battery)}%{low?" · swap soon":""}</span></>}
+        </div>
+      </div>
+      <button onClick={toggle} disabled={off} style={{marginLeft:"auto",border:"1px solid "+(locked?"var(--edge)":"var(--bronze)"),background:locked?"transparent":"var(--bronze)",color:locked?"var(--ink)":"#fff",borderRadius:999,padding:"8px 16px",fontSize:13,fontWeight:500,opacity:off?.4:1,display:"flex",gap:6,alignItems:"center"}}>{role!=="lead"&&<I d="lock" size={12}/>}{locked?"Unlock":"Lock up"}</button>
+    </div>
+    <button onClick={loadCodes} style={{marginTop:12,fontSize:12,color:"var(--ink2)",display:"flex",gap:6,alignItems:"center"}}><I d="key" size={13}/> Codes <I d="chev" size={13}/></button>
+    {open && <div style={{marginTop:12,paddingTop:12,borderTop:"1px solid var(--edge)"}}>
+      <CodeList codes={codes} onRevoke={async(kid)=>{ await api(`/api/doors/${d.id}/codes/${kid}`,{method:"DELETE"}); flash("Code revoked"); refreshCodes(); }}/>
+      <AddCode onAdd={async(f)=>{ await api(`/api/doors/${d.id}/codes`,{method:"POST",body:JSON.stringify(f)}); flash("Code added"); refreshCodes(); }}/>
+    </div>}
+  </div>;
+}
+function CodeList({codes,onRevoke}){
+  if(codes===null) return <div style={{fontSize:12,color:"var(--faint)"}}>Loading…</div>;
+  if(!codes.length) return <div style={{fontSize:12,color:"var(--faint)",marginBottom:8}}>No codes on this door yet.</div>;
+  return <div style={{marginBottom:12}}>{codes.map(k=><div key={k.id} style={{display:"flex",gap:10,alignItems:"center",marginBottom:8}}>
+    <span className="mono" style={{background:"var(--paper)",borderRadius:8,padding:"4px 10px",fontSize:13,letterSpacing:".18em"}}>{k.code}</span>
+    <div style={{minWidth:0}}><div style={{fontSize:12}}>{k.name}</div><div style={{fontSize:11,color:k.type==="timed"?"var(--amber)":"var(--faint)"}}>{k.type==="timed"?until(k.ends):"ongoing"}</div></div>
+    <button onClick={()=>onRevoke(k.id)} style={{marginLeft:"auto",color:"var(--faint)"}}><I d="trash" size={14}/></button></div>)}</div>;
+}
+function AddCode({onAdd}){
+  const [open,setOpen]=useState(false),[name,setName]=useState(""),[code,setCode]=useState(""),[timed,setTimed]=useState(false),[hours,setHours]=useState("6");
+  const roll=()=>setCode(String(Math.floor(100000+Math.random()*900000)));
+  if(!open) return <button onClick={()=>{setOpen(true);roll();}} style={{fontSize:13,color:"var(--bronzeDeep)",fontWeight:500,display:"flex",gap:6,alignItems:"center"}}><I d="plus" size={14}/> Give someone access</button>;
+  return <div style={{background:"var(--paper)",border:"1px solid var(--edge)",borderRadius:12,padding:12}}>
+    <input value={name} onChange={e=>setName(e.target.value)} placeholder="Who is this for? e.g. Member · Room 2" style={{width:"100%",fontSize:13,borderRadius:8,border:"1px solid var(--edge)",padding:"8px 10px",background:"var(--card)",outline:"none",marginBottom:8}}/>
+    <div style={{display:"flex",gap:8,marginBottom:8}}>
+      <div style={{display:"flex",alignItems:"center",flex:1,border:"1px solid var(--edge)",borderRadius:8,background:"var(--card)",padding:"0 10px"}}>
+        <input value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="Code" className="mono" style={{border:"none",background:"none",outline:"none",padding:"8px 0",width:"100%",letterSpacing:".18em",fontSize:13}}/>
+        <button onClick={roll} style={{color:"var(--bronze)"}}><I d="dice" size={15}/></button></div>
+      <button onClick={()=>setTimed(v=>!v)} style={{fontSize:12,borderRadius:8,border:"1px solid var(--edge)",padding:"0 12px",background:timed?"var(--bronze)":"var(--card)",color:timed?"#fff":"var(--ink2)"}}>Timed</button>
+    </div>
+    {timed && <div style={{fontSize:12,color:"var(--ink2)",display:"flex",gap:8,alignItems:"center",marginBottom:8}}>Expires in <input value={hours} onChange={e=>setHours(e.target.value.replace(/\D/g,""))} className="mono" style={{width:56,textAlign:"center",borderRadius:8,border:"1px solid var(--edge)",padding:"4px",background:"var(--card)"}}/> hours</div>}
+    <div style={{display:"flex",gap:8}}>
+      <button onClick={()=>{onAdd({name,code:code||String(Math.floor(100000+Math.random()*900000)),timed,hours});setOpen(false);setName("");setCode("");setTimed(false);}} style={{flex:1,fontSize:13,color:"#fff",fontWeight:500,borderRadius:8,padding:8,background:"var(--bronze)",display:"flex",justifyContent:"center",gap:6,alignItems:"center"}}><I d="check" size={14} color="#fff"/> Add code</button>
+      <button onClick={()=>setOpen(false)} style={{fontSize:13,color:"var(--ink2)",border:"1px solid var(--edge)",borderRadius:8,padding:"0 16px"}}>Cancel</button>
+    </div>
+  </div>;
+}
+function ThermoCard({t,act}){
+  const off=!t.online;
+  const modes=[["cool","snow"],["heat","flame"],["off","power"]];
+  const set=(next)=>act(()=>api(`/api/thermostats/${t.id}/set`,{method:"POST",body:JSON.stringify(next)}));
+  return <div className="card soft" style={{padding:20,marginBottom:32}}>
+    <div style={{display:"flex",gap:20,alignItems:"center"}}>
+      <div><div style={{color:"var(--ink2)",fontSize:13}}>Thermostat · {t.name}</div>
+        {off?<div style={{color:"var(--brick)",fontSize:14,marginTop:4,display:"flex",gap:4,alignItems:"center"}}><I d="wifioff" size={13} color="var(--brick)"/> Offline</div>
+          :<div style={{display:"flex",alignItems:"baseline",gap:4,marginTop:4}}><span className="serif" style={{fontSize:34,lineHeight:1}}>{t.temp}</span><span style={{color:"var(--faint)",fontSize:15}}>°F now</span></div>}</div>
+      {!off && <div style={{marginLeft:"auto",display:"flex",flexDirection:"column",alignItems:"flex-end",gap:8}}>
+        <div style={{color:"var(--faint)",fontSize:11,letterSpacing:".08em",textTransform:"uppercase"}}>Target</div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <Round onClick={()=>set({set:t.set-1})}><I d="minus" size={15}/></Round>
+          <span className="serif" style={{fontSize:26,width:56,textAlign:"center"}}>{t.set}°</span>
+          <Round onClick={()=>set({set:t.set+1})}><I d="plus" size={15}/></Round></div></div>}
+    </div>
+    {!off && <div style={{display:"flex",gap:8,marginTop:16}}>{modes.map(([k,ic])=><button key={k} onClick={()=>set({mode:k})} style={{flex:1,border:"1px solid "+(t.mode===k?"var(--bronze)":"var(--edge)"),borderRadius:12,padding:"8px 0",fontSize:13,textTransform:"capitalize",background:t.mode===k?"var(--bronze)":"var(--paper)",color:t.mode===k?"#fff":"var(--ink2)",display:"flex",justifyContent:"center",gap:6,alignItems:"center"}}><I d={ic} size={14} color={t.mode===k?"#fff":"var(--ink2)"}/> {k}</button>)}</div>}
+  </div>;
+}
+const Round=({children,onClick})=><button onClick={onClick} style={{width:36,height:36,borderRadius:99,border:"1px solid var(--edge)",background:"var(--paper)",display:"flex",alignItems:"center",justifyContent:"center"}}>{children}</button>;
+
+function SafetyCard({s,act}){
+  const alarm=s.alarm!=="clear", off=!s.online, low=s.battery<=LOW, xsense=s.source==="xsense";
+  const col=alarm?"var(--brick)":"var(--sage)"; const bg=alarm?"var(--brickSoft)":"var(--sageSoft)";
+  return <div className="card soft" style={{padding:16,background:alarm?"var(--brickSoft)":"var(--card)",borderColor:alarm?"var(--brick)":"var(--edge)"}}>
+    <div style={{display:"flex",gap:12,alignItems:"center"}}>
+      <div style={{background:bg,width:44,height:44,borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><I d={alarm?"bell":"wind"} color={col} size={19}/></div>
+      <div style={{minWidth:0}}>
+        <div style={{fontSize:15,fontWeight:500,display:"flex",gap:8,alignItems:"center"}}>{s.name}{xsense && <span className="pill" style={{background:"var(--paper)",color:"var(--ink2)",fontSize:10,padding:"1px 8px"}}>via X-Sense</span>}</div>
+        <div style={{marginTop:2,fontSize:12}}>
+          {alarm?<span style={{color:"var(--brick)",fontWeight:600}}>{alarmLabel(s.alarm)}</span>
+            :off?<span style={{color:"var(--brick)"}}>Offline</span>
+            :xsense?<span style={{color:"var(--sage)"}}>Clear · monitored in X-Sense</span>
+            :<span style={{color:"var(--sage)"}}>Clear <span className="mono" style={{color:low?"var(--amber)":"var(--faint)",fontSize:11}}>· {pct(s.battery)}%{low?" swap soon":""}</span></span>}
+        </div>
+      </div>
+      {xsense?<button onClick={openXSense} style={{marginLeft:"auto",border:"1px solid "+(alarm?"var(--brick)":"var(--edge)"),background:alarm?"var(--brick)":"transparent",color:alarm?"#fff":"var(--bronzeDeep)",fontWeight:600,fontSize:12,borderRadius:999,padding:"8px 14px",display:"flex",gap:6,alignItems:"center"}}>Open X-Sense <I d="ext" size={12} color={alarm?"#fff":"var(--bronzeDeep)"}/></button>
+        :alarm&&!s.ack?<button onClick={()=>act(()=>api(`/api/safety/${s.id}/ack`,{method:"POST"}))} style={{marginLeft:"auto",background:"var(--brick)",color:"#fff",fontWeight:600,fontSize:12,borderRadius:999,padding:"8px 14px"}}>Acknowledge</button>
+        :alarm&&s.ack?<span style={{marginLeft:"auto",color:"var(--brick)",fontSize:11}}>Dispatching</span>:null}
+    </div>
+    {xsense&&alarm&&!s.ack && <button onClick={()=>act(()=>api(`/api/safety/${s.id}/ack`,{method:"POST"}))} style={{marginTop:8,fontSize:11,color:"var(--ink2)"}}>Mark as seen in Lucid</button>}
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

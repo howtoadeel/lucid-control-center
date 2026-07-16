@@ -1,0 +1,28 @@
+{
+  "palmetto": {
+    "name": "Palmetto House",
+    "where": "St. Petersburg, FL",
+    "doors": [
+      { "id": "dg_front_xxx", "name": "Front Door" },
+      { "id": "dg_r1_xxx", "name": "Room 1" },
+      { "id": "dg_r2_xxx", "name": "Room 2" }
+    ],
+    "thermostat": { "id": "tuya_thermo_xxx", "name": "Living Room" },
+    "safety": [
+      { "id": "xs_hall", "name": "Hallway", "source": "xsense", "match": ["palmetto", "hallway"] },
+      { "id": "tuya_up_xxx", "name": "Upstairs", "source": "tuya" }
+    ]
+  },
+  "bayshore": {
+    "name": "Bayshore House",
+    "where": "Tampa, FL",
+    "doors": [
+      { "id": "dg_bfront_xxx", "name": "Front Door" },
+      { "id": "dg_br1_xxx", "name": "Room 1" }
+    ],
+    "thermostat": { "id": "tuya_bthermo_xxx", "name": "Main" },
+    "safety": [
+      { "id": "xs_kitchen", "name": "Kitchen", "source": "xsense", "match": ["bayshore", "kitchen"] }
+    ]
+  }
+}

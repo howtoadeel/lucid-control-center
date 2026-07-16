@@ -1,0 +1,19 @@
+{
+  "name": "lucid-control-center",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lucid Control Center - doors, climate, and smoke/CO on one Tuya cloud, with an X-Sense notification bridge.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "optionalDependencies": {
+    "@tuya/tuya-connector-nodejs": "^2.1.2"
+  },
+  "engines": { "node": ">=18" }
+}

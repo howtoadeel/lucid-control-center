@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: lucid-control-center
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: node src/server.js
+    envVars:
+      - key: LUCID_TOKEN
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: TUYA_BASE
+        value: https://openapi.tuyaus.com
+      - key: TUYA_KEY
+        sync: false
+      - key: TUYA_SECRET
+        sync: false
+      - key: ASANA_TOKEN
+        sync: false
+      - key: ASANA_PROJECT
+        sync: false
