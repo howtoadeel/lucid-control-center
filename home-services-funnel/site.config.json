@@ -1,0 +1,20 @@
+{
+  "_readme": "Edit this file, then run `node build.js`. Every value marked TODO must be confirmed before ads go live.",
+  "brand": "Lucid Construction",
+  "brandShort": "Lucid",
+  "tagline": "Home services done right, quoted fast.",
+  "phone": "TODO-PHONE",
+  "phoneDisplay": "(000) 000-0000",
+  "email": "TODO-EMAIL",
+  "serviceArea": "Greater Houston",
+  "cities": ["Houston", "Katy", "Sugar Land", "Pearland", "Cypress", "Spring", "The Woodlands", "Pasadena"],
+  "formEndpoint": "",
+  "_formEndpoint": "URL that receives the lead as JSON (Raven intake, Zapier catch hook, Formspree, etc). Empty = the form tells the visitor to call instead, so no lead is silently lost.",
+  "responsePromise": "We reply within one business day, usually same day.",
+  "trustPoints": [
+    "Free, no-obligation quotes",
+    "Clear written estimate before any work starts",
+    "TODO: confirm license and insurance wording before adding it here"
+  ],
+  "showTodoBanner": true
+}

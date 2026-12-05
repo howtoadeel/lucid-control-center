@@ -1,0 +1,129 @@
+[
+  {
+    "slug": "pressure-washing",
+    "pilot": true,
+    "name": "Pressure Washing",
+    "title": "Pressure Washing in {area}",
+    "headline": "Make your home look new again, in one visit.",
+    "sub": "House washing, driveways, patios, fences and decks. Soft wash for siding and roofs so nothing gets damaged.",
+    "cta": "Get my free quote",
+    "options": ["House wash (siding)", "Driveway or sidewalk", "Patio or pool deck", "Fence", "Wood deck", "Roof soft wash", "Commercial property", "Not sure yet"],
+    "benefits": [
+      ["Curb appeal in a day", "Mildew, algae, dirt and oil stains gone, usually in a single visit."],
+      ["Safe for your surfaces", "Soft wash low pressure for siding and roofs, high pressure only where concrete can take it."],
+      ["Protects what you own", "Removing mold and grime slows wood rot, paint failure and slippery walkways."],
+      ["Upfront price", "You get a written quote before we start. No surprise add-ons."]
+    ],
+    "steps": [
+      ["Send photos or details", "Tell us what needs cleaning. Photos help us quote faster."],
+      ["Get your quote", "A clear price, usually the same day."],
+      ["We clean, you inspect", "We walk it with you at the end so you are happy before we leave."]
+    ],
+    "faqs": [
+      ["Will pressure washing damage my siding?", "Siding and roofs get a soft wash: low pressure with a cleaning solution that kills mildew at the root. High pressure is only used on concrete and similar hard surfaces."],
+      ["Do I need to be home?", "Not always. We need access to an outdoor water spigot and a clear work area. We confirm the details when we book."],
+      ["How long does it take?", "Most homes take a few hours. Larger properties or multiple surfaces can take a full day."],
+      ["Is it safe for plants and pets?", "We pre-wet and rinse plants, and we ask that pets stay inside while we work."]
+    ]
+  },
+  {
+    "slug": "hvac",
+    "name": "HVAC",
+    "title": "HVAC Repair and Installation in {area}",
+    "headline": "Cool house, fair price, no runaround.",
+    "sub": "AC repair, replacement, tune-ups and new installs for homes and rentals.",
+    "cta": "Get my HVAC quote",
+    "options": ["AC not cooling", "System replacement", "Tune-up or maintenance", "New install", "Heating issue", "Thermostat or ductwork", "Rental property", "Not sure yet"],
+    "benefits": [
+      ["Honest diagnosis", "We tell you whether it is a repair or a replacement, and why."],
+      ["Options, not pressure", "Good, better and best choices with the price of each in writing."],
+      ["Built for Texas heat", "Systems sized for the house, not oversold."],
+      ["Landlord friendly", "We coordinate with tenants and send photos and invoices you can file."]
+    ],
+    "steps": [
+      ["Tell us the problem", "What it is doing, how old the system is, any error codes."],
+      ["We diagnose", "A technician confirms the issue and quotes before any work."],
+      ["Fixed and tested", "We test the system with you before we leave."]
+    ],
+    "faqs": [
+      ["Repair or replace?", "If the system is older and the repair is a large share of a new unit, we will show you the numbers both ways so you can decide."],
+      ["Do you service rentals?", "Yes. We can coordinate access directly with tenants."],
+      ["How fast can you come out?", "Reach out with the details and we will give you the earliest slot when we reply."]
+    ]
+  },
+  {
+    "slug": "garage-conversion",
+    "name": "Garage Conversion",
+    "title": "Garage Conversions in {area}",
+    "headline": "Turn your garage into living space that adds value.",
+    "sub": "Bedrooms, suites, home offices and rentable units. Design, permits and build handled for you.",
+    "cta": "Get my conversion estimate",
+    "options": ["Extra bedroom", "In-law or guest suite", "Rentable unit", "Home office or gym", "Not sure yet"],
+    "benefits": [
+      ["More space, no addition", "You already own the square footage. We make it livable."],
+      ["Permits handled", "We manage plans and city permits so it is done right."],
+      ["Rental ready", "Layouts that work for room rentals and co-living."],
+      ["One team start to finish", "Framing, electrical, HVAC, insulation, drywall, flooring and finish."]
+    ],
+    "steps": [
+      ["Tell us your goal", "Bedroom, suite or rental. Share the garage size if you know it."],
+      ["Site visit and estimate", "We measure, talk through options and send a written estimate."],
+      ["Build", "A clear schedule and updates until it is move-in ready."]
+    ],
+    "faqs": [
+      ["Do I need a permit?", "In most cases, yes. We handle the permit process as part of the project."],
+      ["Can the space be rented?", "Often yes, depending on local rules. We will check with you during the estimate."],
+      ["How long does it take?", "It depends on scope and permitting. Your estimate includes a schedule."]
+    ]
+  },
+  {
+    "slug": "fence-replacement",
+    "name": "Fence Replacement",
+    "title": "Fence Replacement and Repair in {area}",
+    "headline": "A straight, solid fence without the hassle.",
+    "sub": "Wood, cedar, privacy and repair work. Old fence removal and haul-off included in your quote.",
+    "cta": "Get my fence quote",
+    "options": ["Full replacement", "Repair a section", "New fence", "Gate repair or install", "Staining or sealing", "Not sure yet"],
+    "benefits": [
+      ["Tear-out included", "We remove and haul off the old fence."],
+      ["Built to last", "Posts set properly so it stays straight through storms."],
+      ["Clear pricing", "Priced by the linear foot so you see exactly what you pay for."],
+      ["Neighbor friendly", "We can coordinate with neighbors on shared fence lines."]
+    ],
+    "steps": [
+      ["Share the details", "Length, material and any photos."],
+      ["Get your quote", "A written price, usually within a day."],
+      ["Install", "Most residential fences are finished in a few days."]
+    ],
+    "faqs": [
+      ["Do you remove the old fence?", "Yes, tear-out and haul-off are included in your quote unless you tell us otherwise."],
+      ["Can you split the cost with my neighbor?", "We can quote the shared section separately so you can split it."],
+      ["Wood or cedar?", "We explain the tradeoffs in cost and lifespan when we quote."]
+    ]
+  },
+  {
+    "slug": "renovation",
+    "name": "Renovation",
+    "title": "Home Renovation in {area}",
+    "headline": "Renovations with a real plan, a real schedule and a real price.",
+    "sub": "Kitchens, bathrooms, flooring, paint and rental turns, managed by one team.",
+    "cta": "Get my renovation estimate",
+    "options": ["Kitchen", "Bathroom", "Flooring", "Interior paint", "Rental turn or make-ready", "Whole home", "Not sure yet"],
+    "benefits": [
+      ["Detailed scope", "A line-item scope so you know what is and is not included."],
+      ["Managed schedule", "One point of contact and regular updates."],
+      ["Investor friendly", "Fast, durable rental turns built for tenants."],
+      ["Clean job site", "We protect your home and clean up daily."]
+    ],
+    "steps": [
+      ["Tell us the project", "Rooms, goals and timeline."],
+      ["Walkthrough and scope", "We visit, then send a written scope and estimate."],
+      ["Build and hand over", "Final walkthrough before we call it done."]
+    ],
+    "faqs": [
+      ["Do you work with investors?", "Yes. We do rental turns and value-add renovations."],
+      ["Can I live in the home during work?", "Often yes. We will plan around you."],
+      ["How do payments work?", "Payment terms are written into your estimate before work starts."]
+    ]
+  }
+]
