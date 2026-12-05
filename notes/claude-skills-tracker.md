@@ -27,6 +27,7 @@ Running list of Claude skills and tools to look into. Installed skills live in `
 | 4 | Digital Footprint Eraser (`identity-eraser`) | Claude skill | Installed | Run discovery phase only, no removals yet |
 | 5 | GeoSleuth | Claude skill | Unavailable | Search GitHub for alternatives |
 | 6 | The Replica Skill | Skill pack (11) | Installed | Finish the cut-off next step |
+| 7 | Find Skills (`find-skills`) | Claude skill | Installed | Use it to search for more skills |
 
 ---
 
@@ -82,6 +83,14 @@ Running list of Claude skills and tools to look into. Installed skills live in `
 - **Next action:** _(Original note was cut off after "pull all 11"; finish this line.)_
 - **Notes:** Recon stays within public pages and my own account (no paywall bypass, decompiling or copying JS bundles). Helper scripts are Python stdlib only, no network calls.
 - **Notes:**
+
+## 7. Find Skills
+
+- **What it does:** Skill `find-skills` from Vercel. Helps Claude search the open skills ecosystem (skills.sh and the `npx skills` CLI) when I ask "is there a skill for X", checks install counts and source reputation, and offers to install what it finds.
+- **Source:** https://github.com/vercel-labs/skills (installed with `npx skills add vercel-labs/skills --skill find-skills`)
+- **Status:** Installed at `.claude/skills/find-skills/`, version pinned in `skills-lock.json`
+- **Next action:** Use it to look for more skills. Its instructions suggest global installs (`-g`), which won't persist in cloud sessions; ask for project installs instead.
+- **Notes:** Not from the reel; added 2026-12-05. Run `npx skills update` to refresh it.
 
 ---
 
